@@ -1,0 +1,31 @@
+{
+  "name": "govia-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GoVia ride-sharing system backend (modular monolith)",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "migrate": "node src/config/migrate.js",
+    "seed": "node seeds/seed.js",
+    "reset:demo": "node seeds/reset-demo.js",
+    "test": "node --test --test-concurrency=1 tests/"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.4.0",
+    "helmet": "^7.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.12.0",
+    "redis": "^4.7.0",
+    "socket.io": "^4.7.5"
+  }
+}
