@@ -33,7 +33,7 @@ export function errorHandler(error, req, res, _next) {
       error: { code: 'PAYLOAD_TOO_LARGE', message: 'Request body is too large' },
     });
   }
-  if (error instanceof SyntaxError && error.status === 400 && 'body' in error) {
+  if (error.type === 'entity.parse.failed' || (error instanceof SyntaxError && error.status === 400)) {
     return res.status(400).json({
       success: false,
       error: { code: 'INVALID_JSON', message: 'Request body is not valid JSON' },
