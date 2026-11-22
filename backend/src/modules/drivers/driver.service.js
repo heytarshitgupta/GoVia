@@ -4,7 +4,7 @@ import { conflict } from '../../utils/errors.js';
 import { emitToUser } from '../../sockets/io.js';
 import { findActiveRideForDriver, listDriverRides } from '../rides/ride.repository.js';
 import { serializeRide } from '../rides/ride.serializer.js';
-import { findVehicleForDriver } from '../vehicles/vehicle.repository.js';
+import { getVehicleForDriverCached, serializeVehicle } from '../vehicles/vehicle.service.js';
 import { expirePendingOffersForDriver } from '../matching/offer.repository.js';
 import { wakeMatchingWorker } from '../matching/matching.service.js';
 
@@ -19,11 +19,12 @@ export async function getDriverProfile(driverId) {
     return null;
   }
   const row = result.rows[0];
-  const [vehicle, stats, activeRide] = await Promise.all([
-    findVehicleForDriver(driverId),
+  const [vehicleCache, stats, activeRide] = await Promise.all([
+    getVehicleForDriverCached(driverId),
     getDriverEarnings(driverId),
     findActiveRideForDriver(driverId),
   ]);
+  const vehicle = serializeVehicle(vehicleCache.data);
 
   return {
     driverId: Number(row.user_id),
@@ -31,9 +32,7 @@ export async function getDriverProfile(driverId) {
     email: row.email,
     isOnline: row.is_online,
     memberSince: row.created_at,
-    vehicle: vehicle
-      ? { vehicleId: Number(vehicle.vehicle_id), registrationNo: vehicle.registration_no, model: vehicle.model }
-      : null,
+    vehicle: vehicle || null,
     stats: {
       completedRides: stats.completedRides,
       cancelledRides: stats.cancelledRides,
