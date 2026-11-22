@@ -1,0 +1,398 @@
+{
+  "info": {
+    "name": "GoVia — Ride-Sharing System",
+    "description": "End-to-end API collection for the GoVia assessment. Run folders in order: Auth → Fares → Rides → Offers → Payments → Admin → Lab. Tokens, rideId and the signed payment callback are captured automatically by test scripts.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "rootUrl", "value": "http://localhost:8000" },
+    { "key": "baseUrl", "value": "http://localhost:8000/api/v1" },
+    { "key": "password", "value": "Govia@123" },
+    { "key": "riderEmail", "value": "rider1@govia.demo" },
+    { "key": "driverEmail", "value": "driver1@govia.demo" },
+    { "key": "adminEmail", "value": "admin@govia.demo" },
+    { "key": "riderToken", "value": "" },
+    { "key": "driverToken", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "rideId", "value": "" },
+    { "key": "offerId", "value": "" },
+    { "key": "paymentId", "value": "" },
+    { "key": "bookingKey", "value": "" },
+    { "key": "callbackBody", "value": "" },
+    { "key": "callbackSignature", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01 · Health & Monitoring",
+      "item": [
+        {
+          "name": "Health summary",
+          "request": { "method": "GET", "url": { "raw": "{{rootUrl}}/health", "host": ["{{rootUrl}}"], "path": ["health"] } },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('service is available', () => pm.response.to.have.status(200));", "pm.test('database check present', () => pm.expect(pm.response.json().data.status).to.be.a('string'));"] } }]
+        },
+        {
+          "name": "Readiness probe",
+          "request": { "method": "GET", "url": { "raw": "{{rootUrl}}/health/ready", "host": ["{{rootUrl}}"], "path": ["health", "ready"] } }
+        }
+      ]
+    },
+    {
+      "name": "02 · Authentication",
+      "item": [
+        {
+          "name": "Register rider",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Postman Rider\",\n  \"email\": \"postman.rider.{{$timestamp}}@govia.demo\",\n  \"password\": \"Postman123\",\n  \"confirmPassword\": \"Postman123\",\n  \"role\": \"RIDER\"\n}" },
+            "url": { "raw": "{{baseUrl}}/auth/register", "host": ["{{baseUrl}}"], "path": ["auth", "register"] }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('created', () => pm.response.to.have.status(201));", "pm.test('never an admin', () => pm.expect(pm.response.json().data.user.role).to.eql('RIDER'));"] } }]
+        },
+        {
+          "name": "Login rider",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"email\":\"{{riderEmail}}\",\"password\":\"{{password}}\"}" },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('logged in', () => pm.response.to.have.status(200));", "pm.collectionVariables.set('riderToken', pm.response.json().data.token);"] } }]
+        },
+        {
+          "name": "Login driver",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"email\":\"{{driverEmail}}\",\"password\":\"{{password}}\"}" },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('logged in', () => pm.response.to.have.status(200));", "pm.collectionVariables.set('driverToken', pm.response.json().data.token);"] } }]
+        },
+        {
+          "name": "Login admin",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"email\":\"{{adminEmail}}\",\"password\":\"{{password}}\"}" },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('logged in', () => pm.response.to.have.status(200));", "pm.collectionVariables.set('adminToken', pm.response.json().data.token);"] } }]
+        },
+        {
+          "name": "Current user",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{riderToken}}" }],
+            "url": { "raw": "{{baseUrl}}/auth/me", "host": ["{{baseUrl}}"], "path": ["auth", "me"] }
+          }
+        },
+        {
+          "name": "Admin escalation attempt (expected 400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"name\":\"Escalation\",\"email\":\"escalation.{{$timestamp}}@govia.demo\",\"password\":\"Escalate123\",\"confirmPassword\":\"Escalate123\",\"role\":\"ADMIN\"}" },
+            "url": { "raw": "{{baseUrl}}/auth/register", "host": ["{{baseUrl}}"], "path": ["auth", "register"] }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('admin registration rejected', () => pm.response.to.have.status(400));"] } }]
+        }
+      ]
+    },
+    {
+      "name": "03 · Fare quote",
+      "item": [
+        {
+          "name": "Estimate fare (Chitkara → Elante)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{riderToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"pickupName\":\"Chitkara University\",\"pickupLat\":30.5157,\"pickupLng\":76.6592,\"destinationName\":\"Elante Mall\",\"destinationLat\":30.7054,\"destinationLng\":76.8010}" },
+            "url": { "raw": "{{baseUrl}}/quotes", "host": ["{{baseUrl}}"], "path": ["quotes"] }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('quote computed server-side', () => pm.expect(pm.response.json().data.fare.total).to.be.above(0));"] } }]
+        }
+      ]
+    },
+    {
+      "name": "04 · Rides",
+      "item": [
+        {
+          "name": "Book ride (idempotent)",
+          "event": [
+            { "listen": "prerequest", "script": { "exec": ["if (!pm.collectionVariables.get('bookingKey')) { pm.collectionVariables.set('bookingKey', 'pm-' + Date.now()); }"] } },
+            { "listen": "test", "script": { "exec": ["pm.test('created', () => pm.response.to.have.status(201));", "pm.collectionVariables.set('rideId', pm.response.json().data.ride.rideId);"] } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{riderToken}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{bookingKey}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"pickupName\":\"Chitkara University\",\"pickupLat\":30.5157,\"pickupLng\":76.6592,\"destinationName\":\"Elante Mall\",\"destinationLat\":30.7054,\"destinationLng\":76.8010}" },
+            "url": { "raw": "{{baseUrl}}/rides", "host": ["{{baseUrl}}"], "path": ["rides"] }
+          }
+        },
+        {
+          "name": "Replay same booking (idempotent)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{riderToken}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{bookingKey}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"pickupName\":\"Chitkara University\",\"pickupLat\":30.5157,\"pickupLng\":76.6592,\"destinationName\":\"Elante Mall\",\"destinationLat\":30.7054,\"destinationLng\":76.8010}" },
+            "url": { "raw": "{{baseUrl}}/rides", "host": ["{{baseUrl}}"], "path": ["rides"] }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('replayed', () => pm.expect(pm.response.json().data.replayed).to.eql(true));"] } }]
+        },
+        {
+          "name": "Active ride",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{riderToken}}" }],
+            "url": { "raw": "{{baseUrl}}/rides/active", "host": ["{{baseUrl}}"], "path": ["rides", "active"] }
+          }
+        },
+        {
+          "name": "Ride details and events",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{riderToken}}" }],
+            "url": { "raw": "{{baseUrl}}/rides/{{rideId}}", "host": ["{{baseUrl}}"], "path": ["rides", "{{rideId}}"] }
+          }
+        },
+        {
+          "name": "Ride history",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{riderToken}}" }],
+            "url": { "raw": "{{baseUrl}}/rides?page=1&limit=10", "host": ["{{baseUrl}}"], "path": ["rides"], "query": [{ "key": "page", "value": "1" }, { "key": "limit", "value": "10" }] }
+          }
+        },
+        {
+          "name": "Cancel ride (before start)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{riderToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"reason\":\"Postman demonstration cancellation\"}" },
+            "url": { "raw": "{{baseUrl}}/rides/{{rideId}}/cancel", "host": ["{{baseUrl}}"], "path": ["rides", "{{rideId}}", "cancel"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 · Driver operations & offers",
+      "item": [
+        {
+          "name": "Go online",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{driverToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"isOnline\":true}" },
+            "url": { "raw": "{{baseUrl}}/drivers/me/availability", "host": ["{{baseUrl}}"], "path": ["drivers", "me", "availability"] }
+          }
+        },
+        {
+          "name": "Push live location",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{driverToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"latitude\":30.7206,\"longitude\":76.7029}" },
+            "url": { "raw": "{{baseUrl}}/drivers/me/location", "host": ["{{baseUrl}}"], "path": ["drivers", "me", "location"] }
+          }
+        },
+        {
+          "name": "Pending offers",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{driverToken}}" }],
+            "url": { "raw": "{{baseUrl}}/drivers/me/offers", "host": ["{{baseUrl}}"], "path": ["drivers", "me", "offers"] }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["const offers = pm.response.json().data.offers || [];", "if (offers.length) pm.collectionVariables.set('offerId', offers[0].offerId);", "pm.test('offers list', () => pm.expect(offers).to.be.an('array'));"] } }]
+        },
+        {
+          "name": "Accept offer (transactional)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{driverToken}}" }],
+            "url": { "raw": "{{baseUrl}}/offers/{{offerId}}/accept", "host": ["{{baseUrl}}"], "path": ["offers", "{{offerId}}", "accept"] }
+          }
+        },
+        {
+          "name": "Mark arrived",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{driverToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"status\":\"ARRIVED\"}" },
+            "url": { "raw": "{{baseUrl}}/rides/{{rideId}}/status", "host": ["{{baseUrl}}"], "path": ["rides", "{{rideId}}", "status"] }
+          }
+        },
+        {
+          "name": "Start trip",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{driverToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"status\":\"IN_PROGRESS\"}" },
+            "url": { "raw": "{{baseUrl}}/rides/{{rideId}}/status", "host": ["{{baseUrl}}"], "path": ["rides", "{{rideId}}", "status"] }
+          }
+        },
+        {
+          "name": "Complete trip",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{driverToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"status\":\"COMPLETED\"}" },
+            "url": { "raw": "{{baseUrl}}/rides/{{rideId}}/status", "host": ["{{baseUrl}}"], "path": ["rides", "{{rideId}}", "status"] }
+          }
+        },
+        {
+          "name": "Driver earnings",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{driverToken}}" }],
+            "url": { "raw": "{{baseUrl}}/drivers/me/earnings", "host": ["{{baseUrl}}"], "path": ["drivers", "me", "earnings"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 · Payments",
+      "item": [
+        {
+          "name": "Initiate simulated payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{riderToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"method\":\"UPI\"}" },
+            "url": { "raw": "{{baseUrl}}/rides/{{rideId}}/payment", "host": ["{{baseUrl}}"], "path": ["rides", "{{rideId}}", "payment"] }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["const simulation = pm.response.json().data.simulatedProvider;", "pm.collectionVariables.set('paymentId', pm.response.json().data.payment.paymentId);", "pm.collectionVariables.set('callbackBody', JSON.stringify(simulation.callback.body));", "pm.collectionVariables.set('callbackSignature', simulation.callback.signature);", "pm.test('signed callback returned', () => pm.expect(simulation.callback.signature).to.be.a('string'));"] } }]
+        },
+        {
+          "name": "Relay signed webhook",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-govia-signature", "value": "{{callbackSignature}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{{callbackBody}}" },
+            "url": { "raw": "{{baseUrl}}/payments/webhook", "host": ["{{baseUrl}}"], "path": ["payments", "webhook"] }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('payment applied', () => pm.expect(pm.response.json().data.payment.status).to.eql('SUCCESS'));"] } }]
+        },
+        {
+          "name": "Duplicate webhook (idempotent)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-govia-signature", "value": "{{callbackSignature}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{{callbackBody}}" },
+            "url": { "raw": "{{baseUrl}}/payments/webhook", "host": ["{{baseUrl}}"], "path": ["payments", "webhook"] }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('duplicate acknowledged', () => pm.expect(pm.response.json().data.duplicate).to.eql(true));"] } }]
+        },
+        {
+          "name": "Read payment",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{riderToken}}" }],
+            "url": { "raw": "{{baseUrl}}/rides/{{rideId}}/payment", "host": ["{{baseUrl}}"], "path": ["rides", "{{rideId}}", "payment"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 · Admin",
+      "item": [
+        {
+          "name": "Dashboard",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": { "raw": "{{baseUrl}}/admin/dashboard", "host": ["{{baseUrl}}"], "path": ["admin", "dashboard"] } }
+        },
+        {
+          "name": "Users",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": { "raw": "{{baseUrl}}/admin/users?page=1&limit=10", "host": ["{{baseUrl}}"], "path": ["admin", "users"], "query": [{ "key": "page", "value": "1" }, { "key": "limit", "value": "10" }] } }
+        },
+        {
+          "name": "Drivers",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": { "raw": "{{baseUrl}}/admin/drivers?page=1&limit=10", "host": ["{{baseUrl}}"], "path": ["admin", "drivers"], "query": [{ "key": "page", "value": "1" }, { "key": "limit", "value": "10" }] } }
+        },
+        {
+          "name": "Rides",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": { "raw": "{{baseUrl}}/admin/rides?page=1&limit=10", "host": ["{{baseUrl}}"], "path": ["admin", "rides"], "query": [{ "key": "page", "value": "1" }, { "key": "limit", "value": "10" }] } }
+        },
+        {
+          "name": "Payments",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": { "raw": "{{baseUrl}}/admin/payments?page=1&limit=10", "host": ["{{baseUrl}}"], "path": ["admin", "payments"], "query": [{ "key": "page", "value": "1" }, { "key": "limit", "value": "10" }] } }
+        },
+        {
+          "name": "Monitoring metrics",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": { "raw": "{{baseUrl}}/admin/monitoring", "host": ["{{baseUrl}}"], "path": ["admin", "monitoring"] } }
+        },
+        {
+          "name": "Rider blocked from admin (expected 403)",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{riderToken}}" }], "url": { "raw": "{{baseUrl}}/admin/dashboard", "host": ["{{baseUrl}}"], "path": ["admin", "dashboard"] } },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('RBAC enforced', () => pm.response.to.have.status(403));"] } }]
+        }
+      ]
+    },
+    {
+      "name": "08 · System Design Lab",
+      "item": [
+        {
+          "name": "Lab status",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": { "raw": "{{baseUrl}}/admin/lab/status", "host": ["{{baseUrl}}"], "path": ["admin", "lab", "status"] } }
+        },
+        {
+          "name": "Cache-aside demonstration",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": { "raw": "{{baseUrl}}/admin/lab/cache", "host": ["{{baseUrl}}"], "path": ["admin", "lab", "cache"] } }
+        },
+        {
+          "name": "Invalidate cache",
+          "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": { "raw": "{{baseUrl}}/admin/lab/cache/invalidate", "host": ["{{baseUrl}}"], "path": ["admin", "lab", "cache", "invalidate"] } }
+        },
+        {
+          "name": "Concurrent acceptance race",
+          "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": { "raw": "{{baseUrl}}/admin/lab/race", "host": ["{{baseUrl}}"], "path": ["admin", "lab", "race"] } }
+        },
+        {
+          "name": "Idempotent booking demonstration",
+          "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": { "raw": "{{baseUrl}}/admin/lab/idempotency", "host": ["{{baseUrl}}"], "path": ["admin", "lab", "idempotency"] } }
+        },
+        {
+          "name": "Transaction rollback demonstration",
+          "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": { "raw": "{{baseUrl}}/admin/lab/rollback", "host": ["{{baseUrl}}"], "path": ["admin", "lab", "rollback"] } }
+        }
+      ]
+    }
+  ]
+}
