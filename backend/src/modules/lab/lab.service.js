@@ -131,13 +131,13 @@ export async function runRaceDemo() {
 
       const rideA = await insertLabRide(client, {
         riderId: riderA, suffix, label: 'A',
-        pickup: { name: 'Chitkara University', latitude: 30.6661, longitude: 76.7383 },
-        destination: { name: 'Rajpura', latitude: 30.4841, longitude: 76.5947 },
+        pickup: { name: 'Chitkara University', latitude: 30.5157, longitude: 76.6592 },
+        destination: { name: 'Rajpura', latitude: 30.4777, longitude: 76.5938 },
       });
       const rideB = await insertLabRide(client, {
         riderId: riderB, suffix, label: 'B',
-        pickup: { name: 'Chandigarh Sector 17', latitude: 30.7398, longitude: 76.7825 },
-        destination: { name: 'Mohali Phase 7', latitude: 30.7072, longitude: 76.7176 },
+        pickup: { name: 'Chandigarh Sector 17', latitude: 30.7401, longitude: 76.7826 },
+        destination: { name: 'Mohali Phase 7', latitude: 30.7206, longitude: 76.7029 },
       });
       rideIds.push(rideA, rideB);
 
@@ -156,7 +156,7 @@ export async function runRaceDemo() {
     if (isRedisReady()) {
       await redis.set(
         `driver:location:${driverId}`,
-        JSON.stringify({ latitude: 30.7046, longitude: 76.7179, timestamp: new Date().toISOString() }),
+        JSON.stringify({ latitude: 30.7206, longitude: 76.7029, timestamp: new Date().toISOString() }),
         { EX: 60 },
       );
     }
@@ -219,11 +219,11 @@ export async function runIdempotencyDemo() {
 
     const payload = {
       pickupName: 'Chitkara University',
-      pickupLat: 30.6661,
-      pickupLng: 76.7383,
+      pickupLat: 30.5157,
+      pickupLng: 76.6592,
       destinationName: 'Elante Mall',
-      destinationLat: 30.7057,
-      destinationLng: 76.8011,
+      destinationLat: 30.7054,
+      destinationLng: 76.8010,
     };
     const key = `lab-idem-${suffix}-001`;
     const actor = { user_id: riderId, role: 'RIDER' };
@@ -265,8 +265,8 @@ export async function runRollbackDemo(adminUserId) {
            destination_name, destination_lat, destination_lng,
            estimated_distance_km, estimated_duration_minutes, estimated_fare,
            status, request_key, request_fingerprint
-         ) VALUES ($1, 'Rollback demo pickup', 30.6661, 76.7383,
-                   'Rollback demo destination', 30.7398, 76.7825,
+         ) VALUES ($1, 'Rollback demo pickup', 30.5157, 76.6592,
+                   'Rollback demo destination', 30.7401, 76.7826,
                    8.40, 21, 182.80, 'REQUESTED', $2, $3)`,
         [adminUserId, `lab-rollback-${crypto.randomUUID()}`, crypto.createHash('sha256').update('rollback').digest('hex')],
       );
