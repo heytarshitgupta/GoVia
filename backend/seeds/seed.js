@@ -17,33 +17,33 @@ const demoUsers = [
 const history = [
   {
     rider: 'rider1@govia.demo', driver: 'driver1@govia.demo', key: 'seed-r1-completed-1', status: 'COMPLETED',
-    pickup: ['Chitkara University', 30.6661, 76.7383], destination: ['Elante Mall', 30.7057, 76.8011],
-    fare: 172.5, distance: 7.9, duration: 20, payment: 'SUCCESS', daysAgo: 5,
+    pickup: ['Chitkara University', 30.5157, 76.6592], destination: ['Elante Mall', 30.7054, 76.8010],
+    fare: 466.98, distance: 25.08, duration: 63, payment: 'SUCCESS', daysAgo: 5,
   },
   {
     rider: 'rider1@govia.demo', driver: 'driver1@govia.demo', key: 'seed-r1-completed-2', status: 'COMPLETED',
-    pickup: ['Chandigarh Railway Station', 30.7065, 76.8212], destination: ['Chandigarh Sector 17', 30.7398, 76.7825],
-    fare: 118, distance: 5.1, duration: 13, payment: 'SUCCESS', daysAgo: 3,
+    pickup: ['Chandigarh Railway Station', 30.7022, 76.8215], destination: ['Chandigarh Sector 17', 30.7401, 76.7826],
+    fare: 135.42, distance: 5.62, duration: 14, payment: 'SUCCESS', daysAgo: 3,
   },
   {
     rider: 'rider1@govia.demo', driver: 'driver2@govia.demo', key: 'seed-r1-completed-3', status: 'COMPLETED',
-    pickup: ['Mohali Phase 7', 30.7072, 76.7176], destination: ['Mohali Airport Road', 30.6604, 76.7375],
-    fare: 109.5, distance: 4.5, duration: 11, payment: 'SUCCESS', daysAgo: 1,
+    pickup: ['Mohali Phase 7', 30.7206, 76.7029], destination: ['Chandigarh Airport', 30.6735, 76.7885],
+    fare: 204.64, distance: 9.72, duration: 24, payment: 'SUCCESS', daysAgo: 1,
   },
   {
     rider: 'rider2@govia.demo', driver: 'driver2@govia.demo', key: 'seed-r2-completed-1', status: 'COMPLETED',
-    pickup: ['Rajpura', 30.4841, 76.5947], destination: ['Chitkara University', 30.6661, 76.7383],
-    fare: 350, distance: 23.2, duration: 58, payment: 'SUCCESS', daysAgo: 2,
+    pickup: ['Rajpura', 30.4777, 76.5938], destination: ['Chitkara University', 30.5157, 76.6592],
+    fare: 168.74, distance: 7.56, duration: 19, payment: 'SUCCESS', daysAgo: 2,
   },
   {
     rider: 'rider2@govia.demo', driver: 'driver3@govia.demo', key: 'seed-r2-cancelled-1', status: 'CANCELLED',
-    pickup: ['Elante Mall', 30.7057, 76.8011], destination: ['Mohali Airport Road', 30.6604, 76.7375],
-    fare: 133, distance: 6.4, duration: 16, payment: null, daysAgo: 4, cancelReason: 'Cancelled by rider',
+    pickup: ['Elante Mall', 30.7054, 76.8010], destination: ['Chandigarh Airport', 30.6735, 76.7885],
+    fare: 102.95, distance: 3.75, duration: 9, payment: null, daysAgo: 4, cancelReason: 'Cancelled by rider',
   },
   {
     rider: 'rider1@govia.demo', driver: null, key: 'seed-r1-cancelled-1', status: 'CANCELLED',
-    pickup: ['Chandigarh Sector 17', 30.7398, 76.7825], destination: ['Rajpura', 30.4841, 76.5947],
-    fare: 410, distance: 29.5, duration: 74, payment: null, daysAgo: 6,
+    pickup: ['Chandigarh Sector 17', 30.7401, 76.7826], destination: ['Rajpura', 30.4777, 76.5938],
+    fare: 623.82, distance: 34.32, duration: 86, payment: null, daysAgo: 6,
     cancelReason: 'NO_DRIVER_AVAILABLE: no driver accepted the ride before the matching deadline',
   },
 ];
