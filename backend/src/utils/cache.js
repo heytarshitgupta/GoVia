@@ -30,9 +30,9 @@ export async function cacheDelete(...keys) {
  * Cache-aside helper. Returns both the data and whether it was a hit so the
  * caller (and the System Design Lab) can report real cache behaviour.
  */
-export async function cacheAside({ key, ttlSeconds, loader, cacheable = true }) {
+export async function cacheAside({ key, ttlSeconds, loader, cacheable = true, forceRefresh = false }) {
   const started = Date.now();
-  if (cacheable && isRedisReady()) {
+  if (cacheable && !forceRefresh && isRedisReady()) {
     const cached = await cacheGetJson(key);
     if (cached !== null) {
       recordCacheHit();
