@@ -20,7 +20,9 @@ export function isValidCoordinate(latitude, longitude) {
 
 export function round(value, decimals = 2) {
   const factor = 10 ** decimals;
-  return Math.round((value + Number.EPSILON) * factor) / factor;
+  const result = Math.round((value + Number.EPSILON) * factor) / factor;
+  // Normalise -0 so serialized money and distances never expose a negative zero.
+  return result === 0 ? 0 : result;
 }
 
 /**
