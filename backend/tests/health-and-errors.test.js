@@ -40,6 +40,29 @@ describe('Health, routing and malformed requests', () => {
     assert.equal(readyBody.data.status, 'ok');
   });
 
+  test('exposes safe API metadata without secrets', async () => {
+    const response = await fetch(`${baseUrl}/meta`);
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.equal(body.data.name, 'govia-backend');
+    assert.equal(body.data.version, '1.0.0');
+    assert.equal(body.data.apiVersion, 'v1');
+    assert.ok(['test', 'development'].includes(body.data.environment));
+    assert.equal(typeof body.data.uptimeSeconds, 'number');
+    assert.equal(body.data.jwtSecret, undefined);
+    assert.equal(body.data.databaseUrl, undefined);
+  });
+
+  test('prevents caching of authenticated API responses', async () => {
+    const response = await fetch(`${baseUrl}/users/me`, {
+      headers: { Authorization: `Bearer ${riderToken}` },
+    });
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get('cache-control'), /no-store/);
+    assert.equal(response.headers.get('pragma'), 'no-cache');
+    assert.equal(response.headers.get('expires'), '0');
+  });
+
   test('returns a structured 404 for unknown routes', async () => {
     const response = await request(baseUrl, 'GET', '/does-not-exist');
     assert.equal(response.status, 404);
