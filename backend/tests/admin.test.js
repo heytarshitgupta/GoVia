@@ -147,6 +147,33 @@ describe('Admin dashboard and tables', () => {
     assert.equal(pending.body.data.payments.length, 0);
   });
 
+  test('exports filtered rides and payments as CSV', async () => {
+    const ridesResponse = await fetch(`${baseUrl}/admin/rides/export.csv?status=COMPLETED`, {
+      headers: { Authorization: `Bearer ${adminToken}` },
+    });
+    assert.equal(ridesResponse.status, 200);
+    assert.match(ridesResponse.headers.get('content-type'), /text\/csv/);
+    assert.match(ridesResponse.headers.get('content-disposition'), /attachment; filename="govia-rides-\d{4}-\d{2}-\d{2}\.csv"/);
+    assert.equal(ridesResponse.headers.get('x-export-rows'), '2');
+    const ridesCsv = await ridesResponse.text();
+    assert.match(ridesCsv, /^Ride ID,Status,Rider,Driver,Pickup,Destination/);
+    assert.match(ridesCsv, /COMPLETED/);
+    assert.equal(ridesCsv.trim().split('\n').length, 3);
+
+    const paymentsResponse = await fetch(`${baseUrl}/admin/payments/export.csv?status=SUCCESS`, {
+      headers: { Authorization: `Bearer ${adminToken}` },
+    });
+    assert.equal(paymentsResponse.status, 200);
+    assert.equal(paymentsResponse.headers.get('x-export-rows'), '1');
+    const paymentsCsv = await paymentsResponse.text();
+    assert.match(paymentsCsv, /^Payment ID,Ride ID,Status,Method,Amount/);
+    assert.match(paymentsCsv, /admin-provider-ref-1/);
+
+    const invalid = await request(baseUrl, 'GET', '/admin/rides/export.csv?status=LOST', auth(adminToken));
+    assert.equal(invalid.status, 400);
+    assert.match(invalid.body.error.message, /status/);
+  });
+
   test('reports real monitoring metrics', async () => {
     const response = await request(baseUrl, 'GET', '/admin/monitoring', auth(adminToken));
     assert.equal(response.status, 200);
