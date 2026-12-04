@@ -27,7 +27,8 @@ export function emitToRide(rideId, event, payload) {
   recordSocketEvent();
 }
 
-async function canAccessRide(user, rideId) {
+// Exported so the authorization rule can be exercised without a live socket.
+export async function canAccessRide(user, rideId) {
   if (user.role === 'ADMIN') return true;
   const result = await query('SELECT rider_id, driver_id FROM rides WHERE ride_id = $1', [rideId]);
   if (result.rowCount === 0) return false;
