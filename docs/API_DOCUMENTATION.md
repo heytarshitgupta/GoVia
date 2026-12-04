@@ -102,6 +102,30 @@ Process liveness only.
 
 Readiness with database and Redis check results.
 
+### `GET /meta` — public
+
+Non-sensitive build metadata for smoke tests and deployment checks. It never exposes
+secrets such as `JWT_SECRET` or `DATABASE_URL`.
+
+```json
+{
+  "success": true,
+  "data": {
+    "name": "govia-backend",
+    "version": "1.0.0",
+    "apiVersion": "v1",
+    "environment": "development",
+    "demoMode": true,
+    "uptimeSeconds": 128,
+    "timestamp": "2026-12-04T10:07:40.228Z"
+  },
+  "message": "GoVia API metadata"
+}
+```
+
+All `/api/v1` responses send `Cache-Control: no-store`, `Pragma: no-cache` and
+`Expires: 0`, because they can contain account, ride and payment data.
+
 ---
 
 ## 3. Authentication
@@ -554,6 +578,20 @@ All rides with rider/driver names and full lifecycle fields.
 ### `GET /admin/payments?page=1&limit=10&search=&status=`
 
 Payments joined to rider and driver, with method, amount, status and timestamps.
+
+### `GET /admin/rides/export.csv?search=&status=`
+
+Streams the same filtered ride set as a CSV attachment (up to 5,000 rows). The response
+sets `Content-Disposition: attachment; filename="govia-rides-YYYY-MM-DD.csv"` and
+`X-Export-Rows` with the row count. Values are escaped, so commas and quotes inside a
+pickup name cannot break the column layout.
+
+### `GET /admin/payments/export.csv?search=&status=`
+
+The payment equivalent of the ride export, with `govia-payments-YYYY-MM-DD.csv`.
+
+Both export routes reject an unknown `status` with `400` and are protected by
+`authenticate, requireAdmin`.
 
 ### `GET /admin/monitoring`
 
