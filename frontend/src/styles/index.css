@@ -59,6 +59,25 @@ code { font-family: var(--mono); font-size: 12px; }
 
 ::selection { background: #cdeede; }
 
+/* Keyboard users can bypass the sidebar on every authenticated page. */
+.skip-link {
+  position: fixed; left: -9999px; top: 12px; z-index: 200;
+  padding: 9px 14px; border-radius: 8px; background: var(--ink); color: #fff;
+  font-size: 13px; font-weight: 600; box-shadow: var(--shadow-lg);
+}
+.skip-link:focus { left: 12px; }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+#main-content:focus { outline: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 /* ---------- Typography ---------- */
 .page-title { font-size: 26px; font-weight: 650; letter-spacing: -0.03em; line-height: 1.15; }
 .page-subtitle { color: var(--muted); font-size: 13.5px; margin-top: 6px; max-width: 680px; }

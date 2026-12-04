@@ -52,6 +52,7 @@ export default function AppShell() {
 
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#main-content">Skip to main content</a>
       <aside className="sidebar">
         <NavLink to={roleHome(user?.role)} className="brand">
           <img src="/favicon.svg" alt="" />
@@ -107,7 +108,7 @@ export default function AppShell() {
             <Avatar name={user?.name} size={30} />
           </div>
         </header>
-        <main className="page">
+        <main className="page" id="main-content" tabIndex={-1}>
           <Outlet />
         </main>
       </div>
