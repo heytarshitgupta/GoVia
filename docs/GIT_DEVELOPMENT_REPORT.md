@@ -146,7 +146,7 @@ Makefile, CI, security policy, smoke test and operations runbook.
 
 Unit coverage for geo, pagination, validation, errors, metrics and serializers; integration
 coverage for driver availability, offer rejection, history filters, admin tables, health
-probes, malformed input and rate limiting. Final count: 79 automated tests across 18 suites.
+probes, malformed input and rate limiting. Final count: 85 automated tests across 19 suites.
 
 ---
 

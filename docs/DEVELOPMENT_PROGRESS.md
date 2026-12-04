@@ -63,7 +63,7 @@ commit-history expansion in progress.
 
 ### 2.3 Quality assets
 
-- 79 automated tests across 18 suites, all passing.
+- 85 automated tests across 19 suites, all passing.
 - Seed and reset scripts with idempotent demo data.
 - Docker Compose, Dockerfiles, Nginx reverse proxy.
 - Postman collection and local environment.
@@ -79,7 +79,7 @@ commit-history expansion in progress.
 | Frontend source | ≈ 5,200 lines |
 | SQL migrations | 7 |
 | Backend modules | 11 |
-| Automated tests | 79 |
+| Automated tests | 85 |
 | Test suites | 18 |
 | Documented endpoints | 30+ |
 | Git commits at last count | 81 |
@@ -103,7 +103,7 @@ duplicate commits. Each commit adds code, tests, documentation or tooling.
 
 ### Test report
 
-`docs/TEST_REPORT.md` records the final suite: **79 tests across 18 suites, 79 passing**.
+`docs/TEST_REPORT.md` records the final suite: **85 tests across 19 suites, 85 passing**.
 It includes the original lifecycle, concurrency and payment coverage plus expanded unit and
 integration suites for utilities, driver availability, admin filters, health, malformed
 input and rate limiting.

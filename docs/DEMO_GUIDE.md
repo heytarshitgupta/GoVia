@@ -185,7 +185,7 @@ Show:
 cd backend && npm test
 ```
 
-Expected: **79 passing**.
+Expected: **85 passing**.
 
 Then summarize:
 
