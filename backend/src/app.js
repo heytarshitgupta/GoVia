@@ -5,6 +5,7 @@ import env from './config/env.js';
 import { requestContext } from './middleware/requestContext.js';
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
 import { rateLimit } from './middleware/rateLimit.js';
+import { noStore } from './middleware/noStore.js';
 
 import authRoutes from './modules/auth/auth.routes.js';
 import userRoutes from './modules/users/user.routes.js';
@@ -17,6 +18,7 @@ import adminRoutes from './modules/admin/admin.routes.js';
 import labRoutes from './modules/lab/lab.routes.js';
 import healthRoutes from './modules/monitoring/health.routes.js';
 import locationRoutes from './modules/locations/location.routes.js';
+import platformRoutes from './modules/platform/platform.routes.js';
 
 const app = express();
 
@@ -39,7 +41,9 @@ app.use(requestContext);
 app.use('/health', healthRoutes);
 
 app.use('/api/v1', rateLimit({ windowSeconds: 60, max: 300, keyPrefix: 'api', keyFrom: (req) => req.ip }));
+app.use('/api/v1', noStore);
 
+app.use('/api/v1/meta', platformRoutes);
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/users', userRoutes);
 app.use('/api/v1/drivers', driverRoutes);
