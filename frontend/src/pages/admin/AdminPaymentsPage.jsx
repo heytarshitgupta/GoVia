@@ -1,14 +1,19 @@
+import { useState } from 'react';
 import { adminApi } from '../../services/index.js';
 import { usePagedList } from '../../hooks/usePagedList.js';
+import { useToast } from '../../context/ToastContext.jsx';
+import { downloadBlob, responseFilename } from '../../utils/download.js';
 import {
   PageHeader, StatusBadge, EmptyState, InlineLoading, Pagination, Button,
 } from '../../components/ui.jsx';
 import Icon from '../../components/Icon.jsx';
-import { formatCurrency, formatDateTime } from '../../utils/format.js';
+import { formatCurrency, formatDateTime, getErrorMessage } from '../../utils/format.js';
 
 const loadPayments = (params) => adminApi.payments(params).then((response) => response.data.data);
 
 export default function AdminPaymentsPage() {
+  const [exporting, setExporting] = useState(false);
+  const toast = useToast();
   const {
     rows, pagination, page, setPage, filters, updateFilter, loading, error, reload,
   } = usePagedList(loadPayments, { rowsKey: 'payments', initialFilters: { search: '', status: '' } });
@@ -17,13 +22,33 @@ export default function AdminPaymentsPage() {
   const failed = rows.filter((payment) => payment.status === 'FAILED');
   const pageRevenue = successful.reduce((sum, payment) => sum + payment.amount, 0);
 
+  const exportCsv = async () => {
+    setExporting(true);
+    try {
+      const response = await adminApi.exportPayments(filters);
+      downloadBlob(response.data, responseFilename(response, 'govia-payments.csv'));
+      toast.success(`Exported ${response.headers['x-export-rows'] || 0} payments.`);
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Unable to export payments.'));
+    } finally {
+      setExporting(false);
+    }
+  };
+
   return (
     <>
       <PageHeader
         eyebrow="Administrator"
         title="Payments"
         subtitle="Simulated provider records. Callbacks are signed with HMAC-SHA256 and deduplicated with payment_events, so retries cannot double-charge."
-        actions={<Button variant="secondary" onClick={reload} loading={loading}><Icon name="refresh" size={15} /> Refresh</Button>}
+        actions={(
+          <>
+            <Button variant="secondary" onClick={exportCsv} loading={exporting}>
+              <Icon name="download" size={15} /> Export CSV
+            </Button>
+            <Button variant="secondary" onClick={reload} loading={loading}><Icon name="refresh" size={15} /> Refresh</Button>
+          </>
+        )}
       />
 
       <div className="stat-grid" style={{ marginBottom: 18 }}>

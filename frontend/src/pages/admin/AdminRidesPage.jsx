@@ -2,12 +2,14 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { adminApi } from '../../services/index.js';
 import { usePagedList } from '../../hooks/usePagedList.js';
+import { useToast } from '../../context/ToastContext.jsx';
+import { downloadBlob, responseFilename } from '../../utils/download.js';
 import {
   PageHeader, StatusBadge, EmptyState, InlineLoading, Pagination, Button, Modal,
 } from '../../components/ui.jsx';
 import Icon from '../../components/Icon.jsx';
 import {
-  formatCurrency, formatDateTime, formatKm, formatMinutes,
+  formatCurrency, formatDateTime, formatKm, formatMinutes, getErrorMessage,
 } from '../../utils/format.js';
 
 const loadRides = (params) => adminApi.rides(params).then((response) => response.data.data);
@@ -17,6 +19,8 @@ const STATUS_OPTIONS = ['REQUESTED', 'ASSIGNED', 'ARRIVED', 'IN_PROGRESS', 'COMP
 export default function AdminRidesPage() {
   const [searchParams] = useSearchParams();
   const [selected, setSelected] = useState(null);
+  const [exporting, setExporting] = useState(false);
+  const toast = useToast();
   const {
     rows, pagination, page, setPage, filters, updateFilter, loading, error, reload,
   } = usePagedList(loadRides, {
@@ -24,13 +28,33 @@ export default function AdminRidesPage() {
     initialFilters: { search: searchParams.get('search') || '', status: '' },
   });
 
+  const exportCsv = async () => {
+    setExporting(true);
+    try {
+      const response = await adminApi.exportRides(filters);
+      downloadBlob(response.data, responseFilename(response, 'govia-rides.csv'));
+      toast.success(`Exported ${response.headers['x-export-rows'] || 0} rides.`);
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Unable to export rides.'));
+    } finally {
+      setExporting(false);
+    }
+  };
+
   return (
     <>
       <PageHeader
         eyebrow="Administrator"
         title="Rides"
         subtitle="Immutable ride records with their lifecycle status, assignment and simulated payment state."
-        actions={<Button variant="secondary" onClick={reload} loading={loading}><Icon name="refresh" size={15} /> Refresh</Button>}
+        actions={(
+          <>
+            <Button variant="secondary" onClick={exportCsv} loading={exporting}>
+              <Icon name="download" size={15} /> Export CSV
+            </Button>
+            <Button variant="secondary" onClick={reload} loading={loading}><Icon name="refresh" size={15} /> Refresh</Button>
+          </>
+        )}
       />
 
       <div className="card">
