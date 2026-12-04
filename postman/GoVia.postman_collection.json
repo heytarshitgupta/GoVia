@@ -33,6 +33,11 @@
         {
           "name": "Readiness probe",
           "request": { "method": "GET", "url": { "raw": "{{rootUrl}}/health/ready", "host": ["{{rootUrl}}"], "path": ["health", "ready"] } }
+        },
+        {
+          "name": "API metadata",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/meta", "host": ["{{baseUrl}}"], "path": ["meta"] } },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('metadata is public', () => pm.response.to.have.status(200));", "pm.test('no secrets leaked', () => pm.expect(pm.response.json().data.jwtSecret).to.be.undefined);"] } }]
         }
       ]
     },
@@ -353,6 +358,16 @@
         {
           "name": "Payments",
           "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": { "raw": "{{baseUrl}}/admin/payments?page=1&limit=10", "host": ["{{baseUrl}}"], "path": ["admin", "payments"], "query": [{ "key": "page", "value": "1" }, { "key": "limit", "value": "10" }] } }
+        },
+        {
+          "name": "Export rides as CSV",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": { "raw": "{{baseUrl}}/admin/rides/export.csv", "host": ["{{baseUrl}}"], "path": ["admin", "rides", "export.csv"] } },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('CSV attachment returned', () => pm.expect(pm.response.headers.get('content-type')).to.include('text/csv'));"] } }]
+        },
+        {
+          "name": "Export payments as CSV",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": { "raw": "{{baseUrl}}/admin/payments/export.csv", "host": ["{{baseUrl}}"], "path": ["admin", "payments", "export.csv"] } },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('CSV attachment returned', () => pm.expect(pm.response.headers.get('content-type')).to.include('text/csv'));"] } }]
         },
         {
           "name": "Monitoring metrics",
