@@ -54,19 +54,19 @@ Suites run sequentially to keep rate-limit windows and fixture identities determ
 
 | Metric | Result |
 | --- | --- |
-| Test files | 6 |
-| Suites | 6 |
-| Tests | **27** |
-| Passed | **27** |
+| Test files | 17 |
+| Suites | 18 |
+| Tests | **79** |
+| Passed | **79** |
 | Failed | **0** |
 | Cancelled / skipped | 0 |
-| Wall time | ≈ 3.1 s (excluding process startup) |
+| Wall time | ≈ 5.0 s (excluding process startup) |
 | Frontend production build | Passed |
 
 ```
-ℹ tests 27
-ℹ suites 6
-ℹ pass 27
+ℹ tests 79
+ℹ suites 18
+ℹ pass 79
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
@@ -133,6 +133,27 @@ Suites run sequentially to keep rate-limit windows and fixture identities determ
 | Cache-aside unit behaviour | miss loads once; hit does not reload; forced refresh reloads again |
 | Nearby privacy | anonymous `401`; driver role `403` |
 
+### 4.7 Expanded integration coverage — 24/24
+
+| Suite | Tests | Assertion |
+| --- | ---: | --- |
+| Driver availability and offers | 5 | Profile/vehicle/stats, availability validation and RBAC, location TTL, offline blocked during an active ride, single rejection then `409` |
+| Ride history filters | 4 | Pagination metadata, status filters, invalid page/limit/status, driver-scoped history |
+| Admin dashboard and tables | 6 | Dashboard counts and cache miss→hit, user search/role filters, driver table, ride/payment status filters, monitoring shape, non-admin `403` |
+| Health, routing and malformed requests | 6 | `/health` and probes, unknown route `404`, malformed JSON `400`, oversized body `413`, auth failures, request-id echo |
+| Rate limiting | 3 | Login and booking windows return `429`, quota headers present |
+
+### 4.8 Unit coverage — 28/28
+
+| Module | Tests | Assertion |
+| --- | ---: | --- |
+| Geo utilities | 4 | Symmetric haversine distance, coordinate ranges, rounding, trip estimate |
+| Pagination utilities | 3 | Defaults, invalid values, metadata boundaries |
+| Request validator | 7 | Email normalisation, password rules, string bounds, numeric ranges, coordinates, enums, registration normalisation |
+| API errors | 4 | Status/code pairs, messages, `asyncHandler` forwarding |
+| Metrics | 3 | Percentiles, request/error rate, cache/matching/socket counters |
+| Serializers | 7 | Ride, cancelled ride, audit event, offer countdown and expiry |
+
 ---
 
 ## 5. Manual browser verification
@@ -194,10 +215,12 @@ Result: module graph loads without errors.
 
 ## 8. Conclusion
 
-All 27 automated tests pass, covering the highest-risk behaviours: authentication and RBAC,
+All 79 automated tests pass, covering the highest-risk behaviours: authentication and RBAC,
 server-side fare, idempotent booking, the full lifecycle, concurrent assignment, payment
-callback integrity and Redis TTL/freshness. Manual browser verification covers the three
-role journeys and the System Design Lab. The remaining gaps are explicitly performance,
+callback integrity and Redis TTL/freshness. The expanded suites add driver availability,
+offer rejection, history and admin filters, health probes, malformed input, rate limits and
+unit coverage for shared utilities. Manual browser verification covers the three role
+journeys and the System Design Lab. The remaining gaps are explicitly performance,
 container runtime and UI automation rather than correctness of the implemented flows.
 
 > This report reflects the suite at the time of writing. If additional tests are committed,

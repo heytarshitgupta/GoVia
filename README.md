@@ -140,7 +140,7 @@ cd backend
 npm test
 ```
 
-Result on the final build: **27 tests across 6 suites, 27 passing**.
+Result on the final build: **79 tests across 18 suites, 79 passing**.
 
 | Suite | Coverage |
 | --- | --- |

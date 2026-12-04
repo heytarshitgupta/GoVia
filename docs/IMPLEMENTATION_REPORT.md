@@ -17,9 +17,9 @@ monolith using React, Node.js/Express, PostgreSQL 16, Redis and Socket.IO. It su
 three roles, a five-state ride lifecycle, server-side fare calculation, distance-ranked
 timed offers, simulated payments with HMAC-verified callbacks, an administrative
 operations console, and a System Design Lab that executes concurrency, cache, idempotency
-and rollback scenarios against the real services. The final automated suite contains 27
-integration tests across six suites, including a concurrent acceptance race and forged
-payment callbacks, all passing against an isolated test database.
+and rollback scenarios against the real services. The final automated suite contains 79
+tests across 18 suites, including a concurrent acceptance race and forged payment callbacks,
+all passing against an isolated test database.
 
 ---
 
@@ -259,7 +259,13 @@ npm test
 | Concurrent offer acceptance | 2 | Two accepts → one winner; cross-driver theft rejected |
 | Simulated payments | 4 | Pre-completion rejection, signed success, duplicate callback, forged signature, altered amount, failure retry |
 | Redis cache and TTL | 5 | Location TTL, nearby privacy, stale-location exclusion, fare cache hit/miss, cache-aside unit behaviour |
-| **Total** | **27** | **27 passing, 0 failing** |
+| Driver availability and offers | 5 | Profile, availability validation, location TTL, offline blocked during a ride, offer rejection |
+| Ride history filters | 4 | Pagination, status filters, invalid filters, driver-scoped history |
+| Admin dashboard and tables | 6 | Counts, dashboard cache, user/driver/ride/payment filters, monitoring, RBAC |
+| Health, routing and malformed requests | 6 | Probes, `404`, invalid JSON, oversized body, authentication, request id |
+| Rate limiting | 3 | Login and booking windows, quota headers |
+| Unit suites (geo, pagination, validator, errors, metrics, serializers) | 28 | Distance, bounds, pagination, validation, error codes, metrics and response shapes |
+| **Total** | **79** | **79 passing, 0 failing** |
 
 Manual browser verification covered:
 
@@ -311,7 +317,7 @@ so distances, fares and markers agree.
 | Real auth and RBAC | Achieved; tested including admin escalation |
 | Real-time updates | Achieved; authenticated rooms with polling fallback |
 | Real metrics | Achieved; in-process counters, explicitly not Prometheus |
-| Tests and docs | Achieved; 27 tests and a full documentation set |
+| Tests and docs | Achieved; 79 tests and a full documentation set |
 | Honest limitations | Achieved and stated in README and this report |
 
 ---

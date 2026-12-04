@@ -37,7 +37,7 @@ brief, not against invented syllabus unit numbers.
 | 25 | System Design Lab | Cache, race, idempotency, rollback demos against real services | `modules/lab/*`, `AdminLabPage.jsx` |
 | 26 | Documentation | README + architecture, database, API, mapping, test, demo, viva, report, progress, Git | `README.md`, `docs/` |
 | 27 | Postman collection | 8 folders covering every endpoint and signed webhook relay | `postman/GoVia.postman_collection.json` |
-| 28 | Automated tests | 27 tests / 6 suites against `govia_test_db` | `backend/tests/`, `docs/TEST_REPORT.md` |
+| 28 | Automated tests | 79 tests / 18 suites against `govia_test_db` | `backend/tests/`, `docs/TEST_REPORT.md` |
 | 29 | Seed data | Idempotent demo users, vehicles, history, payments; drivers start offline | `seeds/seed.js` |
 | 30 | Incremental Git history | Conventional commits, atomic scope, no secrets | `docs/GIT_DEVELOPMENT_REPORT.md` |
 | 31 | Premium, responsive UI | Off-white/charcoal palette, green/red accents, loading/empty/error states | `frontend/src/styles/index.css`, screenshots |
@@ -58,7 +58,7 @@ brief, not against invented syllabus unit numbers.
 | Security | **Strong** | JWT + RBAC + ownership, bcrypt, HMAC webhook, rate limits, helmet, parameterized SQL | Token in `sessionStorage` for demo; httpOnly cookie preferable in production |
 | Real-time | **Strong** | Authenticated sockets, room authorization, polling fallback | No horizontal Socket.IO adapter |
 | Observability | **Adequate** | Real in-process counters, health/readiness, request ids | Not exported to Prometheus/Grafana |
-| Testing | **Strong** | 27 integration tests including races and forged callbacks | No browser automation suite |
+| Testing | **Strong** | 79 unit and integration tests including races and forged callbacks | No browser automation suite |
 | DevOps | **Adequate** | Docker Compose, Nginx, health checks, CI planned | Docker not executed on the author's machine |
 | UI/UX | **Strong** | Cohesive design system, responsive layouts, clear states | No formal accessibility audit |
 | Documentation | **Strong** | Ten focused documents plus Postman | Diagrams are text/Mermaid, not exported images |
