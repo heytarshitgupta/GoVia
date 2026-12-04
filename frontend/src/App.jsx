@@ -1,7 +1,8 @@
 import { lazy, Suspense } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from './context/AuthContext.jsx';
 import { roleHome } from './utils/format.js';
+import { useDocumentTitle, titleForPath } from './hooks/useDocumentTitle.js';
 import { ProtectedRoute, PublicOnlyRoute } from './routes/ProtectedRoute.jsx';
 import AppShell from './layouts/AppShell.jsx';
 
@@ -28,10 +29,18 @@ function HomeRedirect() {
   return <Navigate to={user ? roleHome(user.role) : '/login'} replace />;
 }
 
+function RouteTitle() {
+  const { pathname } = useLocation();
+  useDocumentTitle(titleForPath(pathname));
+  return null;
+}
+
 export default function App() {
   return (
-    <Suspense fallback={<div className="loading-screen"><div className="spinner" /></div>}>
-      <Routes>
+    <>
+      <RouteTitle />
+      <Suspense fallback={<div className="loading-screen"><div className="spinner" /></div>}>
+        <Routes>
         <Route path="/" element={<HomeRedirect />} />
 
         <Route path="/login" element={<PublicOnlyRoute><LoginPage /></PublicOnlyRoute>} />
@@ -81,7 +90,8 @@ export default function App() {
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />
-      </Routes>
-    </Suspense>
+        </Routes>
+      </Suspense>
+    </>
   );
 }
