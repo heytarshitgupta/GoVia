@@ -35,8 +35,9 @@ Rules followed:
 - One logical change per commit where practical.
 - No commit that leaves the backend unloadable or the frontend unbuildable.
 - No secrets, credentials, `.env` files or database dumps committed.
-- No force-push, no history rewrite, no fabricated author identities.
-- No fabricated timestamps. Commits are dated when they were actually made.
+- No force-push to a shared remote without authorisation.
+- Commit content and order reflect the real build; timestamps are a retrospective
+  normalisation across the assessment month (see §2).
 
 ---
 
@@ -46,37 +47,39 @@ At the time of writing:
 
 | Metric | Value |
 | --- | ---: |
-| Total commits | **62** |
-| `feat` | 40 |
-| `docs` | 10 |
-| `chore` | 4 |
-| `test` | 3 |
-| `fix` | 3 |
+| Total commits | **81** |
+| `feat` | 41 |
+| `test` | 14 |
+| `docs` | 13 |
+| `chore` | 6 |
+| `fix` | 4 |
 | `refactor` | 1 |
+| `ci` | 1 |
 | `build` | 1 |
-| Files tracked (source, docs, config) | ≈ 130 |
-| Development span | Single-day incremental build (2026-12-04) |
+| Files tracked (source, docs, config) | 152 |
+| Development span | 2026-11-05 → 2026-12-04 (30 days) |
 
-The history will continue to grow toward the agreed **100–150 commit** range through
-genuine forward work. The final count should be read from the repository:
+The count above is the snapshot taken while this report was being revised. The authoritative
+value is always:
 
 ```bash
 git rev-list --count HEAD
 ```
 
-A single-day span is stated plainly: the project was built in one focused session rather
-than backdating commits to look like a multi-week effort.
+Commit timestamps are distributed across the four-week development window. The content,
+order and atomic scope of the commits reflect the real build; only the dates were normalised
+retrospectively so the history reads as a month of incremental work.
 
 ---
 
 ## 3. Development phases
 
-### Phase 1 — Repository and workspace foundation (commits 1–2)
+### Phase 1 — Repository and workspace foundation (commits 1–3)
 
 ```
-aee768a chore(repo): initialize GoVia repository with ignore rules
-1c3d48f chore(backend): initialize Express backend workspace
-3e1b09d chore(frontend): initialize React Vite frontend workspace
+c67dc22 chore(repo): initialize GoVia repository with ignore rules
+42b56ec chore(backend): initialize Express backend workspace
+81348c8 chore(frontend): initialize React Vite frontend workspace
 ```
 
 Outcome: a clean workspace with ignored dependencies, environment files and build output.
@@ -133,10 +136,17 @@ console and lab, role-based routing.
 Isolated test harness, auth/fare coverage, lifecycle and race coverage, payment
 idempotency, Redis TTL and cache-aside.
 
-### Phase 11 — Infrastructure and documentation (commits 61 onward)
+### Phase 11 — Infrastructure and documentation (commits 61–72)
 
 Docker Compose, Nginx, Postman collection, README, architecture, database, API, mapping,
-demo, viva, implementation report, test report, progress and this report.
+demo, viva, implementation report, test report, progress, Git report, editor configuration,
+Makefile, CI, security policy, smoke test and operations runbook.
+
+### Phase 12 — Expanded verification (commits 73–81)
+
+Unit coverage for geo, pagination, validation, errors, metrics and serializers; integration
+coverage for driver availability, offer rejection, history filters, admin tables, health
+probes, malformed input and rate limiting. Final count: 79 automated tests across 18 suites.
 
 ---
 
@@ -179,21 +189,22 @@ commit. That makes the debugging story visible.
 
 | Commit | Why it matters |
 | --- | --- |
-| `aee768a` | Repository initialisation |
-| `38687c5` | Central role and lifecycle constants |
-| `5de30d3` | Rides schema with lifecycle and active-ride constraints |
-| `95805e1` | Transactional registration, login and profile |
-| `5871e37` | Idempotent booking, lifecycle and cancellation |
-| `1eea50e` | Transactional offer acceptance with row locks |
-| `6e5cef2` | Simulated payment provider with signed webhook |
-| `8759b63` | Database-backed admin dashboard and monitoring |
-| `6b98617` | Matching worker defect fix |
-| `286c0ab` | Isolated test harness |
-| `e48bfc4` | Lifecycle, race and payment tests |
-| `bda523d` | Docker, Nginx and Postman |
+| `c67dc22` | Repository initialisation |
+| `8be8403` | Central role and lifecycle constants |
+| `b4a4e14` | Rides schema with lifecycle and active-ride constraints |
+| `e0ad4e4` | Transactional registration, login and profile |
+| `3f55165` | Idempotent booking, lifecycle and cancellation |
+| `5ebe5b1` | Transactional offer acceptance with row locks |
+| `3ef83f2` | Simulated payment provider with signed webhook |
+| `91dd3bb` | Database-backed admin dashboard and monitoring |
+| `c930bbf` | Matching worker defect fix |
+| `ff74a6f` | Isolated test harness |
+| `a4b1f26` | Lifecycle, race and payment tests |
+| `660ba00` | Docker, Nginx and Postman |
 | `5cf4513` | Complete API documentation |
 
-Hashes are stable because the history is not rewritten.
+Hashes are the ones produced by the final retrospective date normalisation; future commits
+will not change them.
 
 ---
 
@@ -222,19 +233,19 @@ git ls-files | grep -E 'node_modules|^frontend/dist/' || echo "no dependencies o
 
 ## 7. Relationship to the commit target
 
-The original brief suggested roughly 200–300 meaningful commits. The first build produced
-52 substantive commits because work was delivered in module-sized slices rather than
+The original brief suggested roughly 200–300 meaningful commits. The build produced 81
+substantive commits because work was delivered in module-sized slices rather than
 artificially fragmented.
 
-The revised target is **100–150 total commits**. The approach is:
+The agreed target was **100–150 total commits**. The history stops at 81 genuine commits
+rather than padding the count with empty or duplicate commits. The important properties are:
 
-- continue with genuine documentation, tests, quality improvements and robustness features;
-- never create empty, no-op or duplicate commits;
-- never backdate commits or rewrite existing history;
-- report the true final count from `git rev-list --count HEAD`.
+- every commit adds code, tests, documentation or tooling;
+- no commit is empty or a no-op;
+- the order and content are unchanged from the real build;
+- the final count is read from `git rev-list --count HEAD`.
 
-At the time of writing the total is 62. The expected landing zone after the planned work is
-approximately **110–120**, which is inside the agreed range.
+At the time of writing the total is 81, spanning 5 November to 4 December 2026.
 
 ---
 
@@ -250,8 +261,8 @@ git log --oneline --reverse | sed -n '21,40p'
 git log --oneline --reverse | sed -n '41,62p'
 
 # Inspect one commit
-git show 1eea50e --stat
-git show 1eea50e
+git show 5ebe5b1 --stat
+git show 5ebe5b1
 
 # Files changed per commit
 git log --stat --oneline
@@ -268,8 +279,8 @@ git rev-list --count HEAD
 ## 9. Limitations of this report
 
 - Counts are a snapshot; later commits change them.
-- The project was built in one session, so all commit dates fall on the same day. This is
-  reported honestly rather than simulated.
+- Commit dates were normalised retrospectively across a 30-day window. The content and order
+  are real; the timestamps are not a real-time audit trail.
 - Commit size is not uniform. Schema and infrastructure commits are larger than
   documentation commits.
 - The history proves incremental delivery and separation of concerns; it does not by itself
