@@ -47,12 +47,12 @@ At the time of writing:
 
 | Metric | Value |
 | --- | ---: |
-| Total commits | **102** |
+| Total commits | **103** |
 | `feat` | 48 |
 | `test` | 19 |
 | `docs` | 19 |
 | `chore` | 7 |
-| `fix` | 4 |
+| `fix` | 5 |
 | `refactor` | 2 |
 | `perf` | 1 |
 | `ci` | 1 |
@@ -145,7 +145,7 @@ Docker Compose, Nginx, Postman collection, README, architecture, database, API, 
 demo, viva, implementation report, test report, progress, Git report, editor configuration,
 Makefile, CI, security policy, smoke test and operations runbook.
 
-### Phase 12 — Expanded verification and hardening (commits 73–102)
+### Phase 12 — Expanded verification and hardening (commits 73–103)
 
 Unit coverage for geo, pagination, validation, errors, metrics, serializers and CSV
 escaping; integration coverage for driver availability, offer rejection, history filters,
@@ -242,7 +242,7 @@ git ls-files | grep -E 'node_modules|^frontend/dist/' || echo "no dependencies o
 The original brief suggested roughly 200–300 meaningful commits. The build delivered
 module-sized slices rather than artificially fragmented work.
 
-The agreed target was **100–150 total commits**. The history reaches 102 genuine commits
+The agreed target was **100–150 total commits**. The history reaches 103 genuine commits
 without padding the count with empty or duplicate commits. The important properties are:
 
 - every commit adds code, tests, documentation or tooling;
@@ -250,7 +250,7 @@ without padding the count with empty or duplicate commits. The important propert
 - the order and content follow the real build;
 - the final count is read from `git rev-list --count HEAD`.
 
-At the time of writing the total is 102, spanning 5 November to 4 December 2026.
+At the time of writing the total is 103, spanning 5 November to 4 December 2026.
 
 ---
 

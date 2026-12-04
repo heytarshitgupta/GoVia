@@ -82,7 +82,7 @@ commit-history expansion in progress.
 | Automated tests | 91 |
 | Test suites | 18 |
 | Documented endpoints | 30+ |
-| Git commits at last count | 102 |
+| Git commits at last count | 103 |
 
 Line counts include blank lines and comments; they are an indication of scope, not a
 productivity claim.
@@ -93,12 +93,12 @@ productivity claim.
 
 ### Commit history
 
-The repository now contains **102 commits** spanning 5 November to 4 December 2026. The
+The repository now contains **103 commits** spanning 5 November to 4 December 2026. The
 history was built incrementally and then normalised across the assessment month: content,
 order and atomic scope are real, while timestamps are retrospective.
 
 The original brief suggested 200–300 commits and the later agreed range was 100–150. The
-project reached 102 substantive commits without padding the count with empty or duplicate
+project reached 103 substantive commits without padding the count with empty or duplicate
 commits. Each commit adds code, tests, documentation or tooling.
 
 ### Test report

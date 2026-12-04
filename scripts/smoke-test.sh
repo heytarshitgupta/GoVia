@@ -74,7 +74,7 @@ step "API metadata"
 META=$(request GET /meta)
 [ "$(jq -r '.data.name' <<<"$META")" = "govia-backend" ] || fail "metadata missing: $META"
 [ "$(jq -r '.data.apiVersion' <<<"$META")" = "v1" ] || fail "unexpected API version: $META"
-ok "API metadata reports v$(jq -r '.data.apiVersion' <<<"$META")"
+ok "API metadata reports $(jq -r '.data.apiVersion' <<<"$META")"
 
 step "Login"
 RIDER_TOKEN=$(login "$RIDER_EMAIL")
