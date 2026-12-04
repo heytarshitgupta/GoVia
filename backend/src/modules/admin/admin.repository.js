@@ -141,8 +141,7 @@ export async function listAdminRides({ search = '', status = null, limit, offset
   return result.rows;
 }
 
-export async function countAdminPayments({ search = '', status = null }) {
-  const params = [];
+export async function countAdminPayments({ search = '', status = null }) {  const params = [];
   const clauses = [];
   if (search) {
     params.push(`%${search}%`);
@@ -190,6 +189,58 @@ export async function listAdminPayments({ search = '', status = null, limit, off
        ${where}
       ORDER BY p.updated_at DESC
       LIMIT $${params.length - 1} OFFSET $${params.length}`,
+    params,
+  );
+  return result.rows;
+}
+
+const EXPORT_ROW_LIMIT = 5000;
+
+export async function exportAdminRides({ search = '', status = null }) {
+  const params = [];
+  const clauses = [];
+  if (search) {
+    params.push(`%${search}%`);
+    clauses.push(`(r.pickup_name ILIKE $${params.length} OR r.destination_name ILIKE $${params.length} OR ru.name ILIKE $${params.length})`);
+  }
+  if (status) {
+    params.push(status);
+    clauses.push(`r.status = $${params.length}`);
+  }
+  const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
+  const result = await query(
+    `${RIDE_SELECT} ${where}
+      ORDER BY r.created_at DESC
+      LIMIT ${EXPORT_ROW_LIMIT}`,
+    params,
+  );
+  return result.rows;
+}
+
+export async function exportAdminPayments({ search = '', status = null }) {
+  const params = [];
+  const clauses = [];
+  if (search) {
+    params.push(`%${search}%`);
+    clauses.push(`(p.provider_ref ILIKE $${params.length} OR ru.name ILIKE $${params.length} OR CAST(r.ride_id AS TEXT) = $${params.length + 1})`);
+    params.push(search.replace(/[^0-9]/g, '') || '0');
+  }
+  if (status) {
+    params.push(status);
+    clauses.push(`p.status = $${params.length}`);
+  }
+  const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
+  const result = await query(
+    `SELECT p.payment_id, p.ride_id, p.amount, p.status, p.method, p.provider_ref,
+            p.attempt_count, p.created_at, p.updated_at,
+            ru.name AS rider_name, du.name AS driver_name, r.status AS ride_status
+       FROM payments p
+       JOIN rides r ON r.ride_id = p.ride_id
+       JOIN users ru ON ru.user_id = r.rider_id
+       LEFT JOIN users du ON du.user_id = r.driver_id
+       ${where}
+      ORDER BY p.updated_at DESC
+      LIMIT ${EXPORT_ROW_LIMIT}`,
     params,
   );
   return result.rows;
