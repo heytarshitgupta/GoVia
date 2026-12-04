@@ -17,6 +17,7 @@ ROOT="${ROOT:-http://localhost:8000}"
 PASSWORD="${PASSWORD:-Govia@123}"
 RIDER_EMAIL="${RIDER_EMAIL:-rider1@govia.demo}"
 DRIVER_EMAIL="${DRIVER_EMAIL:-driver1@govia.demo}"
+ADMIN_EMAIL="${ADMIN_EMAIL:-admin@govia.demo}"
 
 for dependency in curl jq; do
   command -v "$dependency" >/dev/null 2>&1 || {
@@ -69,10 +70,17 @@ HEALTH=$(curl -sS "$ROOT/health")
 [ "$(jq -r '.data.status' <<<"$HEALTH")" = "ok" ] || fail "health is not ok: $HEALTH"
 ok "backend healthy"
 
+step "API metadata"
+META=$(request GET /meta)
+[ "$(jq -r '.data.name' <<<"$META")" = "govia-backend" ] || fail "metadata missing: $META"
+[ "$(jq -r '.data.apiVersion' <<<"$META")" = "v1" ] || fail "unexpected API version: $META"
+ok "API metadata reports v$(jq -r '.data.apiVersion' <<<"$META")"
+
 step "Login"
 RIDER_TOKEN=$(login "$RIDER_EMAIL")
 DRIVER_TOKEN=$(login "$DRIVER_EMAIL")
-ok "rider and driver authenticated"
+ADMIN_TOKEN=$(login "$ADMIN_EMAIL")
+ok "rider, driver and admin authenticated"
 
 step "Clear an existing active ride"
 ACTIVE=$(request GET /rides/active "$RIDER_TOKEN" | jq -r '.data.ride.rideId // empty')
@@ -152,6 +160,15 @@ DUPLICATE=$(curl -sS -X POST "$API/payments/webhook" \
   -d "$CALLBACK")
 [ "$(jq -r '.data.duplicate' <<<"$DUPLICATE")" = "true" ] || fail "duplicate callback was not detected"
 ok "duplicate callback acknowledged without change"
+
+step "Admin CSV export"
+EXPORT_HEADER=$(curl -sS -D - -o /dev/null "$API/admin/rides/export.csv" \
+  -H "Authorization: Bearer $ADMIN_TOKEN" | tr -d '\r')
+grep -qi '^content-type: text/csv' <<<"$EXPORT_HEADER" || fail "ride export is not CSV"
+grep -qi '^content-disposition: attachment;' <<<"$EXPORT_HEADER" || fail "ride export is not an attachment"
+EXPORT_ROWS=$(awk 'tolower($1) == "x-export-rows:" { print $2 }' <<<"$EXPORT_HEADER")
+[ -n "$EXPORT_ROWS" ] && [ "$EXPORT_ROWS" -ge 1 ] || fail "ride export reported no rows"
+ok "admin exported $EXPORT_ROWS rides as CSV"
 
 step "Final read"
 FINAL=$(request GET "/rides/$RIDE_ID" "$RIDER_TOKEN")
