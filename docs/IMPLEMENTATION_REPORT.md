@@ -18,7 +18,7 @@ three roles, a five-state ride lifecycle, server-side fare calculation, distance
 timed offers, simulated payments with HMAC-verified callbacks, an administrative
 operations console, and a System Design Lab that executes concurrency, cache, idempotency
 and rollback scenarios against the real services. The final automated suite contains 85
-tests across 19 suites, including a concurrent acceptance race and forged payment callbacks,
+tests across 20 suites, including a concurrent acceptance race and forged payment callbacks,
 all passing against an isolated test database.
 
 ---
@@ -265,7 +265,7 @@ npm test
 | Health, routing and malformed requests | 6 | Probes, `404`, invalid JSON, oversized body, authentication, request id |
 | Rate limiting | 3 | Login and booking windows, quota headers |
 | Unit suites (geo, pagination, validator, errors, metrics, serializers) | 28 | Distance, bounds, pagination, validation, error codes, metrics and response shapes |
-| **Total** | **85** | **85 passing, 0 failing** |
+| **Total** | **91** | **91 passing, 0 failing** |
 
 Manual browser verification covered:
 
@@ -317,7 +317,7 @@ so distances, fares and markers agree.
 | Real auth and RBAC | Achieved; tested including admin escalation |
 | Real-time updates | Achieved; authenticated rooms with polling fallback |
 | Real metrics | Achieved; in-process counters, explicitly not Prometheus |
-| Tests and docs | Achieved; 85 tests and a full documentation set |
+| Tests and docs | Achieved; 91 tests and a full documentation set |
 | Honest limitations | Achieved and stated in README and this report |
 
 ---

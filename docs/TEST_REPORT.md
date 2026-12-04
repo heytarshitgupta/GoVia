@@ -54,19 +54,19 @@ Suites run sequentially to keep rate-limit windows and fixture identities determ
 
 | Metric | Result |
 | --- | --- |
-| Test files | 18 |
-| Suites | 19 |
-| Tests | **85** |
-| Passed | **85** |
+| Test files | 19 |
+| Suites | 20 |
+| Tests | **91** |
+| Passed | **91** |
 | Failed | **0** |
 | Cancelled / skipped | 0 |
 | Wall time | ≈ 5.0 s (excluding process startup) |
 | Frontend production build | Passed |
 
 ```
-ℹ tests 85
-ℹ suites 19
-ℹ pass 85
+ℹ tests 91
+ℹ suites 20
+ℹ pass 91
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
@@ -133,7 +133,7 @@ Suites run sequentially to keep rate-limit windows and fixture identities determ
 | Cache-aside unit behaviour | miss loads once; hit does not reload; forced refresh reloads again |
 | Nearby privacy | anonymous `401`; driver role `403` |
 
-### 4.7 Expanded integration coverage — 27/27
+### 4.7 Expanded integration coverage — 33/33
 
 | Suite | Tests | Assertion |
 | --- | ---: | --- |
@@ -141,6 +141,7 @@ Suites run sequentially to keep rate-limit windows and fixture identities determ
 | Ride history filters | 4 | Pagination metadata, status filters, invalid page/limit/status, driver-scoped history |
 | Admin dashboard and tables | 7 | Dashboard counts and cache miss→hit, user search/role filters, driver table, ride/payment status filters, CSV exports, monitoring shape, non-admin `403` |
 | Health, routing and malformed requests | 8 | `/health` and probes, unknown route `404`, malformed JSON `400`, oversized body `413`, auth failures, request-id echo, safe metadata, `no-store` headers |
+| Socket ride-room authorization | 6 | Rider ownership, assigned driver, unrelated users rejected, admin access, unknown rides, room naming |
 | Rate limiting | 3 | Login and booking windows return `429`, quota headers present |
 
 ### 4.8 Unit coverage — 31/31
@@ -216,7 +217,7 @@ Result: module graph loads without errors.
 
 ## 8. Conclusion
 
-All 85 automated tests pass, covering the highest-risk behaviours: authentication and RBAC,
+All 91 automated tests pass, covering the highest-risk behaviours: authentication and RBAC,
 server-side fare, idempotent booking, the full lifecycle, concurrent assignment, payment
 callback integrity and Redis TTL/freshness. The expanded suites add driver availability,
 offer rejection, history and admin filters, health probes, malformed input, rate limits and

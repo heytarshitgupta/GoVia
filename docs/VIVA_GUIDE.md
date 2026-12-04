@@ -190,7 +190,7 @@ The backend stores it in Redis with a 30-second TTL and emits it to the ride par
 Auth/RBAC, fares, booking idempotency, the full lifecycle, cancellation, the concurrent
 accept race, cross-driver offer theft, payment signature abuse, duplicate callbacks, failure
 retry, Redis TTL, stale-location exclusion, cache-aside, and nearby-driver privacy. Currently
-85 tests in 19 suites.
+91 tests in 20 suites.
 
 **Q37. Why a separate test database?**
 `NODE_ENV=test` selects `govia_test_db`; each suite runs migrations and truncates tables.

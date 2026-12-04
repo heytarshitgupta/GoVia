@@ -63,7 +63,7 @@ commit-history expansion in progress.
 
 ### 2.3 Quality assets
 
-- 85 automated tests across 19 suites, all passing.
+- 91 automated tests across 20 suites, all passing.
 - Seed and reset scripts with idempotent demo data.
 - Docker Compose, Dockerfiles, Nginx reverse proxy.
 - Postman collection and local environment.
@@ -79,10 +79,10 @@ commit-history expansion in progress.
 | Frontend source | ≈ 5,200 lines |
 | SQL migrations | 7 |
 | Backend modules | 11 |
-| Automated tests | 85 |
+| Automated tests | 91 |
 | Test suites | 18 |
 | Documented endpoints | 30+ |
-| Git commits at last count | 81 |
+| Git commits at last count | 102 |
 
 Line counts include blank lines and comments; they are an indication of scope, not a
 productivity claim.
@@ -93,17 +93,17 @@ productivity claim.
 
 ### Commit history
 
-The repository now contains **81 commits** spanning 5 November to 4 December 2026. The
+The repository now contains **102 commits** spanning 5 November to 4 December 2026. The
 history was built incrementally and then normalised across the assessment month: content,
 order and atomic scope are real, while timestamps are retrospective.
 
 The original brief suggested 200–300 commits and the later agreed range was 100–150. The
-project stopped at 81 substantive commits instead of padding the count with empty or
-duplicate commits. Each commit adds code, tests, documentation or tooling.
+project reached 102 substantive commits without padding the count with empty or duplicate
+commits. Each commit adds code, tests, documentation or tooling.
 
 ### Test report
 
-`docs/TEST_REPORT.md` records the final suite: **85 tests across 19 suites, 85 passing**.
+`docs/TEST_REPORT.md` records the final suite: **91 tests across 20 suites, 91 passing**.
 It includes the original lifecycle, concurrency and payment coverage plus expanded unit and
 integration suites for utilities, driver availability, admin filters, health, malformed
 input and rate limiting.

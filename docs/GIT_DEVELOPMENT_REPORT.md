@@ -47,13 +47,16 @@ At the time of writing:
 
 | Metric | Value |
 | --- | ---: |
-| Total commits | **81** |
-| `feat` | 41 |
-| `test` | 14 |
-| `docs` | 13 |
-| `chore` | 6 |
+| Total commits | **102** |
+| `feat` | 48 |
+| `test` | 19 |
+| `docs` | 19 |
+| `chore` | 7 |
 | `fix` | 4 |
-| `refactor` | 1 |
+| `refactor` | 2 |
+| `perf` | 1 |
+| `ci` | 1 |
+| `build` | 1 |
 | `ci` | 1 |
 | `build` | 1 |
 | Files tracked (source, docs, config) | 152 |
@@ -142,11 +145,14 @@ Docker Compose, Nginx, Postman collection, README, architecture, database, API, 
 demo, viva, implementation report, test report, progress, Git report, editor configuration,
 Makefile, CI, security policy, smoke test and operations runbook.
 
-### Phase 12 — Expanded verification (commits 73–81)
+### Phase 12 — Expanded verification and hardening (commits 73–102)
 
-Unit coverage for geo, pagination, validation, errors, metrics and serializers; integration
-coverage for driver availability, offer rejection, history filters, admin tables, health
-probes, malformed input and rate limiting. Final count: 85 automated tests across 19 suites.
+Unit coverage for geo, pagination, validation, errors, metrics, serializers and CSV
+escaping; integration coverage for driver availability, offer rejection, history filters,
+admin tables and CSV exports, health probes, metadata, no-store headers, malformed input,
+rate limiting and socket ride-room authorization. The same phase added route-level code
+splitting, document titles, skip links, focus rings and reduced-motion support. Final
+count: 91 automated tests across 20 suites.
 
 ---
 
@@ -233,19 +239,18 @@ git ls-files | grep -E 'node_modules|^frontend/dist/' || echo "no dependencies o
 
 ## 7. Relationship to the commit target
 
-The original brief suggested roughly 200–300 meaningful commits. The build produced 81
-substantive commits because work was delivered in module-sized slices rather than
-artificially fragmented.
+The original brief suggested roughly 200–300 meaningful commits. The build delivered
+module-sized slices rather than artificially fragmented work.
 
-The agreed target was **100–150 total commits**. The history stops at 81 genuine commits
-rather than padding the count with empty or duplicate commits. The important properties are:
+The agreed target was **100–150 total commits**. The history reaches 102 genuine commits
+without padding the count with empty or duplicate commits. The important properties are:
 
 - every commit adds code, tests, documentation or tooling;
 - no commit is empty or a no-op;
-- the order and content are unchanged from the real build;
+- the order and content follow the real build;
 - the final count is read from `git rev-list --count HEAD`.
 
-At the time of writing the total is 81, spanning 5 November to 4 December 2026.
+At the time of writing the total is 102, spanning 5 November to 4 December 2026.
 
 ---
 
